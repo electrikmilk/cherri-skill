@@ -36,9 +36,11 @@ cherri --no-ansi --action=downloadURL
 This is a **search**, not an exact-match lookup, so it's forgiving of not knowing the precise name:
 
 - An exact match prints just that action's signature.
-- A partial or misspelled name (e.g. `cherri --action=download`) prints every action whose identifier *or* doc title contains that substring (case-insensitive), each with its full signature - use this to discover the right action when you're not sure of the exact name.
+- A partial name (e.g. `cherri --action=download`) says the action doesn't exist, then lists every action whose identifier *or* doc title contains that substring (case-insensitive), each with its signature - use this to discover the right action when you're not sure of the exact name.
 - `cherri --action=` with no value at all prints every action definition there is.
-- Searching `text` or `dictionary` specifically prints a hint that those aren't actions - they're literal syntax (`@x = "..."` / `@x = {...}`) - instead of a signature.
+- A search exits with status 1 even when it finds the action, so don't read that as failure or chain another command onto it with `&&`.
+
+`--glyph=` searches the same way for `#define glyph` values, and `--city=` for world clock city names.
 
 ### Reading a signature
 
@@ -51,6 +53,8 @@ downloadURL(text url, dictionary! ?headers): variable
 | Part | Meaning |
 |---|---|
 | `?` before the name | The argument is optional. |
+| `enum name { ... }` above the signature | The only values accepted by arguments of that type. |
+| Notes below the signature | Minimum version, platform (macOS or iOS/iPadOS only) or deprecation. |
 | `!` after the type | The argument requires a literal value - you cannot pass a variable here. |
 | `&` before the type | A content reference can be passed to this argument. |
 | `...` before the name | The argument accepts multiple values. |
