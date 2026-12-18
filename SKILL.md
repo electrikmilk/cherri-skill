@@ -78,9 +78,11 @@ Action signatures come from the CLI (Step 1). Everything else - types, control f
 A stale local clone can describe behavior that's since changed. Each time you're about to lean on the docs clone for something non-trivial:
 
 1. Run `git -C <docs-path> fetch`.
-2. Compare local `HEAD` against `origin/main` (e.g. `git -C <docs-path> rev-list --count HEAD..origin/main`).
+2. Compare local `HEAD` against the branch it tracks (e.g. `git -C <docs-path> rev-list --count 'HEAD..@{u}'`).
 3. If it's behind, tell the user and ask whether to pull - don't pull automatically, since it changes files on their machine without confirmation.
 4. If it's current, proceed straight to reading the relevant file.
+
+Make sure the docs match the compiler. Cherri 3 docs are on the `cherri-three` branch until they're merged into `main`. If the installed compiler is 3.x and the clone has no `language/expressions.md`, read from that branch without switching the user's checkout: `git -C <docs-path> show origin/cherri-three:language/expressions.md`.
 
 ## Step 4: Find the right doc
 
@@ -94,6 +96,8 @@ The docs repo's `language/` directory is organized by topic. Read the file that 
 | Types, coercion | `language/types.md` |
 | Control flow (if/else, repeat, for) | `language/control-flow.md` |
 | Operators | `language/operators.md` |
+| Expressions, inline action calls, variables in arrays/dictionaries/raw actions | `language/expressions.md` |
+| Personal automation triggers | `language/automations.md` |
 | Functions | `language/functions.md` |
 | Enums | `language/enums.md` |
 | Calling actions in general (prose explanation; for exact signatures use `--action=` from Step 1) | `language/actions.md` |
@@ -107,10 +111,14 @@ The docs repo's `language/` directory is organized by topic. Read the file that 
 | Importing existing Shortcuts as actions | `language/import-actions.md` |
 | Package manager | `language/package-manager.md` |
 | Performance/size tips | `language/best-practices.md` |
-| Standard library, by category (network, device, media, text, math, calendar, contacts, location, images, documents, storage, settings, sharing, music, photos, pdf, crypto, a11y, translation, intelligence, macOS-only, builtin) | `language/standard/*.md` |
-| General site pages | `getting-started.md`, `install.md`, `migration.md`, `faq.md` |
+| Standard library, by category (basic, network, web, device, media, text, math, calendar, contacts, location, images, documents, storage, settings, sharing, shortcuts, music, photos, pdf, crypto, a11y, translation, intelligence, dropbox, macOS-only, builtin, stdfunc) | `language/standard/*.md` |
+| What changed in Cherri 3 | `whats-new.md` |
+| Importing/decompiling an existing Shortcut (`--import=`) | `decompilation.md`, `migration.md` |
+| General site pages | `getting-started.md`, `install.md`, `faq.md` |
 
-If a doc file doesn't answer the question, check the live site at https://cherrilang.org in case the local clone is missing something, and check with the user before assuming a feature doesn't exist.
+Inline conditionals, ternaries and `??` aren't in the docs; `tests/inline-conditionals.cherri` in the compiler repo shows them.
+
+If a doc file doesn't answer the question, check the live site at https://cherrilang.org in case the local clone is missing something, and check with the user before assuming a feature doesn't exist. Where the docs and the compiler disagree, the compiler is right.
 
 ## Step 5: Compile and verify
 
