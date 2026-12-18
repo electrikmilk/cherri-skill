@@ -141,10 +141,10 @@ comment('explicit comment action - shows up as an actual action in the Shortcut'
 
 ```ruby
 #include 'actions/device'        // standard library category
-#include 'path/to/file.cherri'   // arbitrary local file
+#include 'path/to/file.cherri'   // relative to the file that contains this line
 ```
 
-Only standard library categories you `#include` are available - an "undefined action" error usually means a missing include.
+Basic actions (`alert`, `show`, `getValue`, ...) need no include. Everything else needs its category, and the compile error names the line to add. A file can only be included once.
 
 ### Variables, constants, globals
 
@@ -155,7 +155,7 @@ Only standard library categories you `#include` are available - an "undefined ac
 @count += 1    // also -=, *=, /=
 
 // Constant (magic variable) - references an action's output directly, smaller Shortcut
-const result = someAction()
+const total = count(@name)
 
 // Type declaration with no initial value (faster to compile than an empty literal)
 @builder: text
@@ -172,14 +172,14 @@ wait(Ask)
 wait(Ask: 'How many seconds?')
 ```
 
-Mutable variables need the `@` prefix when referenced inside a string: `"{@name}"`. Prefer `const` over `@` whenever the value never changes - it's one fewer action in the compiled Shortcut.
+Inside a string, a variable is `"{@name}"` and a constant is `"{total}"`. Without the braces it's literal text. Prefer `const` over `@` whenever the value never changes - it's one fewer action in the compiled Shortcut. A constant can't be modified, and can't hold an array or a variable's value.
 
 ### Types
 
 | Syntax | Type | Notes |
 |---|---|---|
 | `"hello {@var}"` | text | interpolates `{@var}` and escape sequences |
-| `'raw text'` | rawtext | no interpolation (other than escaped `'`); can't go in dicts/arrays; compiles faster |
+| `'raw text'` | rawtext | no interpolation (other than escaped `'`) |
 | `42` | number | |
 | `0.5` | float | |
 | `true` / `false` | bool | compiles to `1`/`0` |
@@ -202,30 +202,36 @@ enum Color { 'Red', 'Green', 'Blue' }
 
 ```ruby
 // If / else
+@x = 5
 if @x > 0 {
-    // ...
+    show("positive")
 } else {
-    // ...
+    show("not positive")
 }
 
-// Operators: == != > >= < <= contains !contains beginsWith endsWith <> (between)
+// Operators: == != > >= < <= contains !contains beginsWith endsWith <> (between) isToday (dates)
 // Logical: && (all) || (any)
 // Has-value shorthand: if @x { } / if !@x { }
 // Between: if @x <> 5 10 { }
 
-// Repeat N times (i is the index variable)
+// Repeat N times. The index is a constant: no @, and only usable inside the loop
+@items: array
 repeat i for 6 {
-    @items += "Item {@i}"
+    @items += "Item {i}"
 }
 
-// For-each
-@items = ["a", "b", "c"]
-for item in @items {
-    alert("@item")
+// For-each. The item is a constant too; the index after it is optional and starts at 1
+for item, position in @items {
+    alert("{position}: {item}")
 }
+```
 
+```ruby
 // Control flow can produce a value
-const result = if @x == "iPhone" {
+#include 'actions/network'
+
+@model = "{Device['Device Model']}"
+const connection = if @model == "iPhone" {
     getCellularDetail("Carrier Name")
 } else {
     getWifiDetail("Network Name")
@@ -243,8 +249,8 @@ function add(number op1, number op2): number {
 const sum = add(2, 3)
 
 // Argument modifiers:
-//   text? message          - optional
-//   text! message          - literal value required, not a variable
+//   text ?message             - optional
+//   text! message             - literal value required, not a variable
 //   text message = "default"  - default value
 ```
 
@@ -253,9 +259,9 @@ Functions run in an isolated scope (`runSelf` under the hood) - they can't read 
 ### Actions
 
 ```ruby
-alert("Hello!")                 // common actions need no include
-#include 'actions/network'
-@data = getContentsOfURL("https://example.com")
+alert("Hello!")                 // basic actions need no include
+#include 'actions/web'
+const data = downloadURL("https://example.com")
 ```
 
 If an action's output isn't used by anything, follow it with `nothing()` to discard it and keep the compiled Shortcut's runtime memory down.
