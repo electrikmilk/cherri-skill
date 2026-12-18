@@ -336,6 +336,7 @@ For an action Cherri doesn't define, use `rawAction("identifier", {"WFKey": "val
 
 These trip people up because they're runtime behaviors of Shortcuts itself, or compiler quirks, not obvious from the syntax alone. Check `language/best-practices.md` and `language/types.md` in the docs for the full detail behind these.
 
+- **Function bodies share names with the rest of the file**, although not values. A `const` named like a `@variable` inside a function fails with "Variable references must be prefixed with @", so use different names.
 - **A comparison can't start with a bare literal.** `if 5 == 5` is a compile error - the left side must be a variable, constant, expression or action call: `@n = 5; if @n == 5`.
 - **A value can only be compared when its type is known.** It isn't for the output of a value-producing `if`, an action with no `: type` in its signature (e.g. `getClipboard`), or a ternary whose branches have different types. Force a type via interpolation: `@s = "{r}"; if @s == "x"`.
 - **`: variable`-typed results need `.text` before comparing.** Actions that read out of a dict/array (`getValue`, `getFirstItem`, `getLastItem`, `getListItem`, `getRandomItem`) or decode something (`base64Decode`), and also `downloadURL`, return a generic variable reference, not text: `if result.text != "expected"`. `.text` can't be attached to a call inside a condition, so assign the result to a constant first.
