@@ -17,6 +17,14 @@ Add `--no-ansi` to every `cherri` command you run. The CLI colors and styles a l
 
 The CLI does more than compiling and action search - signing options, decompiling, the package manager, docs generation, and more. Rather than this skill trying to enumerate every flag, run `cherri --no-ansi --help` to see the current list straight from the binary.
 
+## Check the compiler version first
+
+This skill describes Cherri 3. Run `cherri --no-ansi --version` before writing code. If it reports 2.x, tell the user:
+
+- 2.x has no `else if`, ternaries or `??`, doesn't accept most expressions and action calls inside other statements, and writes loop variables with `@` (`{@i}`).
+- Some Cherri 3 syntax compiles on 2.x with no error into a broken Shortcut: `{i}` in a loop points at a variable that doesn't exist, and `else if` leaves an If unclosed.
+- If there's no 3.x release to install yet, Cherri 3 has to be built from source (`install.md` in the docs).
+
 ## Step 1: Look up action signatures with `--action=`
 
 Whenever you need to know how to call a specific action - its argument names, types, order, or what it returns - use the `cherri` binary's action search instead of guessing or relying on the docs. This works standalone; it doesn't need a docs clone at all.
@@ -134,8 +142,10 @@ comment('explicit comment action - shows up as an actual action in the Shortcut'
 #define noinput stopwith "No input provided"
 #define from menubar, sharesheet
 #define mac true
-#define version 18.4
+#define version 27           // minimum version to support; defaults to the newest
 ```
+
+Personal automation triggers (version 27+) are declared separately, one per line, e.g. `#trigger battery 20` or `#trigger wifi joined`. See `language/automations.md`.
 
 ### Includes
 
@@ -191,22 +201,54 @@ Type declaration with no value: `@x: text`, `@x: number`, `@x: array`, `@x: dict
 
 Coercion: `@var.number`, `@var.text`, `"{@var.number}"`, or a coercion action (`number()`, `getDictionary()`).
 
-Expressions: `@result = 5 + (2 * @n)` - two-operand arithmetic compiles to a Math action.
-
 Enums:
 ```ruby
 enum Color { 'Red', 'Green', 'Blue' }
 ```
 
+### Expressions and inline action calls
+
+Expressions (`+ - * / %`), action and function calls, variables and constants can be used wherever a value is expected: action arguments, conditions, repeat counts, array items and dictionary values.
+
+```ruby
+#include 'actions/text'
+
+@price = 20
+@quantity = 3
+const total = @price * @quantity + 5
+@summary = {"quantity": @quantity, "lines": [@price, total]}
+
+if total > 50 {
+    alert(uppercase("big order"))
+}
+repeat i for @quantity + 1 {
+    show("Box {i}")
+}
+```
+
+One operation compiles to a Math action and a longer expression to a single Calculate Expression action, so one combined expression is smaller than several steps.
+
+### Conditional values
+
+```ruby
+@n = 7
+const size = @n > 5 ? "big" : "small"   // ternary
+const isBig = @n > 5                    // 1 or 0
+@nickname: text
+const shown = @nickname ?? "friend"     // fallback when there's no value
+```
+
 ### Control flow
 
 ```ruby
-// If / else
+// If / else if / else. `else if` requires version 27+
 @x = 5
-if @x > 0 {
-    show("positive")
+if @x > 6 {
+    show("big")
+} else if @x > 3 {
+    show("medium")
 } else {
-    show("not positive")
+    show("small")
 }
 
 // Operators: == != > >= < <= contains !contains beginsWith endsWith <> (between) isToday (dates)
@@ -238,6 +280,8 @@ const connection = if @model == "iPhone" {
 }
 ```
 
+`menu`, `repeat` and `for` produce values the same way (loops collect each pass into a list), and the output can go to a `@variable` as well as a `const`. Its type isn't known, so it can't be used with `+=`, `-=`, `*=` or `/=`.
+
 ### Functions
 
 ```ruby
@@ -265,6 +309,8 @@ const data = downloadURL("https://example.com")
 ```
 
 If an action's output isn't used by anything, follow it with `nothing()` to discard it and keep the compiled Shortcut's runtime memory down.
+
+For an action Cherri doesn't define, use `rawAction("identifier", {"WFKey": "value"})`. A bare variable or constant as a parameter value is passed as a variable; inside a string it's inserted as text. See `language/raw-actions.md`, or `language/action-definitions.md` to make a reusable definition.
 
 ---
 
