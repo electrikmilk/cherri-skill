@@ -155,7 +155,9 @@ comment('explicit comment action - shows up as an actual action in the Shortcut'
 #define noinput stopwith "No input provided"
 #define from menubar, sharesheet
 #define mac true
-#define version 27           // minimum version to support; defaults to the newest
+// Minimum version to support; defaults to the newest.
+// A comment can't share a line with a #define: it becomes part of the value.
+#define version 27
 ```
 
 Personal automation triggers (version 27+) are declared separately, one per line, e.g. `#trigger battery 20` or `#trigger wifi joined`. See `language/automations.md`.
@@ -186,9 +188,9 @@ const total = count(@name)
 
 // Globals (case-sensitive)
 @input = ShortcutInput
-@now   = CurrentDate
-@clip  = Clipboard
-@dev   = Device
+@now = CurrentDate
+@clip = Clipboard
+@dev = Device
 
 // Ask the user at runtime instead of a fixed value
 wait(Ask)
