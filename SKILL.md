@@ -124,8 +124,9 @@ If a doc file doesn't answer the question, check the live site at https://cherri
 
 If the `cherri` binary is on the user's `PATH`, compile whatever you write rather than only eyeballing it:
 
-- `cherri file.cherri --no-ansi` compiles a file; no output means success (Unix convention).
-- `cherri file.cherri --no-ansi --debug` (or `-d`) prints stack traces and writes a `.plist` you can inspect if something looks wrong.
+- `cherri file.cherri --no-ansi --skip-sign` compiles without signing, which is much faster while iterating; no output means success (Unix convention). It writes `NAME_unsigned.shortcut` next to the source file, where `NAME` comes from `#define name` or the file name.
+- Drop `--skip-sign` to produce a signed Shortcut, which can be given its own path with `-o=`. Signing uses macOS; elsewhere it needs `--hubsign` with `--routinehub-api-key=`, or `--signing-server=`.
+- `cherri file.cherri --no-ansi --skip-sign --debug` (or `-d`) prints stack traces and writes a `.plist` you can inspect if something looks wrong.
 
 If it's not installed, point the user at `install.md`'s instructions (Homebrew tap, Nix, or a direct release download) rather than assuming a particular install method.
 
@@ -346,4 +347,4 @@ These trip people up because they're runtime behaviors of Shortcuts itself, or c
 
 ## Optional: the compiler's own source
 
-The user may also have a local clone of the project repo itself (`electrikmilk/cherri`, not the docs). It's not required for writing Cherri code - the docs and `cherri --action=` cover everyday use - but if something genuinely isn't in the docs, `actions_std.go` and `actions/*.cherri` in that repo are the ground truth for what an action actually does, and `tests/*.cherri` has real usage examples. Treat it the same way as the docs clone: don't assume a path, ask or remember it, and don't modify anything in it - it's someone else's project, not part of the Shortcut you're writing.
+The user may also have a local clone of the project repo itself (`electrikmilk/cherri`, not the docs). It's not required for writing Cherri code - the docs and `cherri --action=` cover everyday use - but if something genuinely isn't in the docs, `actions/*.cherri` (the action definitions) and `actions_std.go` (the logic the compiler adds to some of them) in that repo are the ground truth for what an action actually does, and `tests/*.cherri` has real usage examples. Treat it the same way as the docs clone: don't assume a path, ask or remember it, and don't modify anything in it - it's someone else's project, not part of the Shortcut you're writing.
