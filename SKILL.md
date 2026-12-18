@@ -192,6 +192,9 @@ const total = count(@name)
 @clip = Clipboard
 @dev = Device
 
+// Device keys differ from the getDeviceDetail() names: the name is 'Name', not 'Device Name'
+@deviceName = "{Device['Name']}"
+
 // Ask the user at runtime instead of a fixed value
 wait(Ask)
 wait(Ask: 'How many seconds?')
