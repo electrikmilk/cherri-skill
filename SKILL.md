@@ -53,13 +53,13 @@ downloadURL(text url, dictionary! ?headers): variable
 | Part | Meaning |
 |---|---|
 | `?` before the name | The argument is optional. |
-| `enum name { ... }` above the signature | The only values accepted by arguments of that type. |
-| Notes below the signature | Minimum version, platform (macOS or iOS/iPadOS only) or deprecation. |
 | `!` after the type | The argument requires a literal value - you cannot pass a variable here. |
 | `&` before the type | A content reference can be passed to this argument. |
 | `...` before the name | The argument accepts multiple values. |
 | `name = value` | The default value used when the argument is omitted. |
 | `: type` after `()` | The type of value the action outputs, if any (omitted if it doesn't output anything). |
+| `enum name { ... }` above the signature | The only values accepted by arguments of that type. |
+| Notes below the signature | Minimum version, platform (macOS or iOS/iPadOS only) or deprecation. |
 
 Passing a variable where a `!` argument expects a literal is a compile error, so check for `!` before wiring up a variable there.
 
@@ -343,7 +343,7 @@ These trip people up because they're runtime behaviors of Shortcuts itself, or c
 - **`contains`/`!contains` only work on text and arrays**, not dictionaries. To check for a key in a dictionary, use `getValue(dict, key)` and test `if !result`.
 - **Every logical operator joining conditions in one `if` must match.** `if @a == 1 && @b == 2 || @c == 3` is a compile error: Shortcuts' If action has a single All/Any toggle for the whole condition group, not a per-condition one, so whichever of `&&`/`||` you use first in a statement, every other joiner in that same statement has to be the same. Split into nested `if`s for mixed logic. This restriction is per `if` statement - separate `if`s can each use a different operator.
 - **Branches inside a value-producing `if` block must call an action, not return a bare literal.** `const r = if @x > 3 { "yes" } else { "no" }` doesn't work. Use a ternary for plain values: `const r = @x > 3 ? "yes" : "no"`.
-- **`else if` conditions and menu item titles can't contain action calls or expressions.** Assign the value to a constant first.
+- **`else if` conditions and menu item titles can't compute values.** An action call or expression in an `else if` condition is a compile error. In a menu title a call fails and an expression is kept as literal text. Assign the value to a constant first.
 - **List actions return a new list.** `addListItem`, `prependListItem` and `insertListItem` (version 27+) leave the original unchanged, so assign the result. `@items += "x"` does modify `@items`.
 - **`@x: text` and `@x = ""` each add a Text action.** `@x`, `@x = nil` and `@x = []` add a smaller Nothing action; use one of those unless you need the text type.
 - **`nil` skips an optional argument, it doesn't empty it.** Shortcuts uses its own default.
